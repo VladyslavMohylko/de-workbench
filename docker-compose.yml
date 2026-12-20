@@ -1,0 +1,97 @@
+# The three services of the workbench. You normally do not call this file yourself:
+# use "make start", "make stop" and friends (run "make" to see them all).
+#
+# ${NAME:-value} means: take NAME from the .env file, or use "value" if it is not set.
+
+name: de-workbench
+
+# Shared setting: keep at most 3 log files of 10 MB per service, so logs never fill the disk.
+x-logging: &small-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+
+  # 1. The data source: a web page with car parts and a REST API to read them.
+  data-provider:
+    build: ./data-provider
+    ports:
+      # "127.0.0.1" = reachable from this computer only, not from your network.
+      - "127.0.0.1:${PROVIDER_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-I", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: *small-logs
+
+  # 2. The database. Its data lives in the "postgres-data" volume.
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-workbench}
+      POSTGRES_USER: ${POSTGRES_USER:-engineer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-engineer}
+    ports:
+      # 5433 on your computer, so it does not clash with a Postgres you may already have.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # Since version 18 Postgres wants the parent folder here, not .../postgresql/data.
+      - postgres-data:/var/lib/postgresql
+      # Runs automatically once, when the database is created.
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # $$ = a variable inside the container. "-h 127.0.0.1" waits for the real server,
+      # not for the temporary one that Postgres uses while it sets itself up.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    logging: *small-logs
+
+  # 3. Apache Zeppelin: notebooks in the browser, where you write Python and SQL.
+  zeppelin:
+    build: ./zeppelin
+    ports:
+      # Zeppelin has no password and can run any command, so keep it on 127.0.0.1.
+      - "127.0.0.1:${ZEPPELIN_PORT:-8080}:8080"
+    environment:
+      # Inside Docker the services find each other by name ("postgres", "data-provider").
+      # Python (psycopg2) reads the PG... variables by itself.
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-workbench}
+      PGUSER: ${POSTGRES_USER:-engineer}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-engineer}
+      PROVIDER_URL: http://data-provider:8000
+      # Zeppelin must know its port on your computer to accept http://127.0.0.1:<port>.
+      ZEPPELIN_HOST_PORT: ${ZEPPELIN_PORT:-8080}
+    volumes:
+      - zeppelin-data:/data          # your notebooks and files
+      - zeppelin-python:/opt/venv    # the Python libraries you install
+    depends_on:
+      postgres:
+        condition: service_healthy
+      data-provider:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/python3", "-I", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/version', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 180s    # Zeppelin is a big Java program, give it time to wake up
+    restart: unless-stopped
+    logging: *small-logs
+
+# Volumes are Docker's own storage. They survive stop, restart and rebuilds.
+# Only "make clean" deletes them.
+volumes:
+  postgres-data:
+  zeppelin-data:
+  zeppelin-python:

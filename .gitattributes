@@ -1,0 +1,20 @@
+# Always use Linux line endings (LF), even when the project is checked out on
+# Windows. With Windows line endings the containers and the Makefile would break.
+* text=auto eol=lf
+
+*.sh           text eol=lf
+Makefile       text eol=lf
+Dockerfile     text eol=lf
+.env.example   text eol=lf
+*.sql          text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+*.json         text eol=lf
+*.zpln         text eol=lf
+*.ipynb        text eol=lf
+
+# Never touch binary files.
+*.png          binary
+*.jpg          binary
+*.ico          binary
+*.woff2        binary

@@ -1,0 +1,508 @@
+{
+  "paragraphs": [
+    {
+      "text": "%md\n# Start Here\n\nWelcome! This page is a **notebook**. It is made of boxes called **paragraphs**, and you will do all your work in paragraphs like the ones below.\n\n**How to run a paragraph:** click inside it and press **Shift + Enter**, or click the small **Run** triangle at its top right. The result appears right below the code.\n\n- Run the paragraphs **from top to bottom**, one at a time. Wait until one says **FINISHED** before you run the next.\n- The first run of each kind of paragraph takes a few seconds longer, because something has to start up.\n- If you see **ERROR**, read the last line of the message first. It usually says what is wrong. Fix it and run the paragraph again.\n- You can change anything here. Your changes are saved automatically.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_01",
+      "id": "paragraph_start_here_01",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h1>Start Here</h1>\n<p>Welcome! This page is a <strong>notebook</strong>. It is made of boxes called <strong>paragraphs</strong>, and you will do all your work in paragraphs like the ones below.</p>\n<p><strong>How to run a paragraph:</strong> click inside it and press <strong>Shift + Enter</strong>, or click the small <strong>Run</strong> triangle at its top right. The result appears right below the code.</p>\n<ul>\n<li>Run the paragraphs <strong>from top to bottom</strong>, one at a time. Wait until one says <strong>FINISHED</strong> before you run the next.</li>\n<li>The first run of each kind of paragraph takes a few seconds longer, because something has to start up.</li>\n<li>If you see <strong>ERROR</strong>, read the last line of the message first. It usually says what is wrong. Fix it and run the paragraph again.</li>\n<li>You can change anything here. Your changes are saved automatically.</li>\n</ul>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%md\n## 1. The first line decides the language\n\n- `%python`: Python code\n- `%postgres`: SQL, sent to the Postgres database\n- `%sh`: terminal (shell) commands\n- `%md`: formatted text, like this\n\nTry it: run the next paragraph.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_02",
+      "id": "paragraph_start_here_02",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h2>1. The first line decides the language</h2>\n<ul>\n<li><code>%python</code>: Python code</li>\n<li><code>%postgres</code>: SQL, sent to the Postgres database</li>\n<li><code>%sh</code>: terminal (shell) commands</li>\n<li><code>%md</code>: formatted text, like this</li>\n</ul>\n<p>Try it: run the next paragraph.</p>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%python\nimport sys\n\nname = \"data engineer\"\nprint(\"Hello,\", name)\nprint(\"This is Python\", sys.version.split()[0])",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_03",
+      "id": "paragraph_start_here_03",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Hello, Python"
+    },
+    {
+      "text": "%md\n## 2. Install the libraries you need\n\nPython starts with only its built-in tools. Extra tools are called **libraries**, and you install them with `pip`:\n\n- **requests** calls web addresses (APIs)\n- **pandas** works with tables\n- **psycopg2-binary** talks to Postgres\n\nYou only need to do this **once**. The libraries stay installed after a restart. It can take a minute or two.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_04",
+      "id": "paragraph_start_here_04",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h2>2. Install the libraries you need</h2>\n<p>Python starts with only its built-in tools. Extra tools are called <strong>libraries</strong>, and you install them with <code>pip</code>:</p>\n<ul>\n<li><strong>requests</strong> calls web addresses (APIs)</li>\n<li><strong>pandas</strong> works with tables</li>\n<li><strong>psycopg2-binary</strong> talks to Postgres</li>\n</ul>\n<p>You only need to do this <strong>once</strong>. The libraries stay installed after a restart. It can take a minute or two.</p>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%sh\npip install requests pandas psycopg2-binary",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "sh",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/sh",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_05",
+      "id": "paragraph_start_here_05",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Install libraries"
+    },
+    {
+      "text": "%python\nimport pandas\nimport psycopg2\nimport requests\n\nprint(\"requests\", requests.__version__)\nprint(\"pandas  \", pandas.__version__)\nprint(\"psycopg2\", psycopg2.__version__)",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_06",
+      "id": "paragraph_start_here_06",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Check that the libraries work"
+    },
+    {
+      "text": "%md\n## 3. Get some data from the API\n\nThe **data provider** is a small web service with a catalog of car parts. It gives the catalog out in **pages**, a few parts at a time.\n\nYou can open the provider in your browser at `http://localhost:8000`, and its API documentation at `http://localhost:8000/docs`. (If you changed `PROVIDER_PORT` in the file `.env`, use that number instead of 8000.) From **inside** a notebook the address is different, because the notebook runs in its own container. It is stored for you in the variable `PROVIDER_URL`.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_07",
+      "id": "paragraph_start_here_07",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h2>3. Get some data from the API</h2>\n<p>The <strong>data provider</strong> is a small web service with a catalog of car parts. It gives the catalog out in <strong>pages</strong>, a few parts at a time.</p>\n<p>You can open the provider in your browser at <code>http://localhost:8000</code>, and its API documentation at <code>http://localhost:8000/docs</code>. From <strong>inside</strong> a notebook the address is different, because the notebook runs in its own container. It is stored for you in the variable <code>PROVIDER_URL</code>.</p>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%python\nimport os\nimport requests\n\nurl = os.environ[\"PROVIDER_URL\"] + \"/api/v1/parts\"\nresponse = requests.get(url, params={\"page\": 1}, timeout=30)\nresponse.raise_for_status()  # stop here if the API reported an error\n\ndata = response.json()\nprint(\"Address:          \", response.url)\nprint(\"Parts on this page:\", len(data[\"items\"]))\nprint(\"Parts in total:    \", data[\"total_items\"])\nprint(\"Pages in total:    \", data[\"total_pages\"])\nprint(\"Is there more?     \", data[\"has_next\"])",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_08",
+      "id": "paragraph_start_here_08",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Fetch page 1"
+    },
+    {
+      "text": "%python\nimport json\n\n# One part is a record with other records and lists inside it.\nprint(json.dumps(data[\"items\"][0], indent=2))",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_09",
+      "id": "paragraph_start_here_09",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Look at one part"
+    },
+    {
+      "text": "%python\nimport pandas as pd\n\nparts = pd.DataFrame(data[\"items\"])\nz.show(parts[[\"part_id\", \"sku\", \"name\", \"price\", \"quantity_on_hand\"]])",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_10",
+      "id": "paragraph_start_here_10",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Show a few columns as a table"
+    },
+    {
+      "text": "%md\n## 4. Connect to the database\n\nThe database address, user and password are already set up, so `psycopg2.connect()` needs nothing between the brackets.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_11",
+      "id": "paragraph_start_here_11",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h2>4. Connect to the database</h2>\n<p>The database address, user and password are already set up, so <code>psycopg2.connect()</code> needs nothing between the brackets.</p>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%python\nimport psycopg2\n\nconnection = psycopg2.connect()\ncursor = connection.cursor()\ncursor.execute(\"SELECT current_user, current_database()\")\nuser, database = cursor.fetchone()\nconnection.close()  # always close a connection when you are done\n\nprint(\"Connected as\", user, \"to the database\", database)",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_12",
+      "id": "paragraph_start_here_12",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "Connect from Python"
+    },
+    {
+      "text": "%md\nYou can also skip Python and write SQL directly. The database has three empty **schemas** (a schema is like a folder for tables):\n\n- **ods**: raw data, exactly as it came from the API\n- **tdm**: the same data, cleaned and split into tidy tables\n- **dwh**: tables shaped for reports and business questions",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_13",
+      "id": "paragraph_start_here_13",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<p>You can also skip Python and write SQL directly. The database has three empty <strong>schemas</strong> (a schema is like a folder for tables):</p>\n<ul>\n<li><strong>ods</strong>: raw data, exactly as it came from the API</li>\n<li><strong>tdm</strong>: the same data, cleaned and split into tidy tables</li>\n<li><strong>dwh</strong>: tables shaped for reports and business questions</li>\n</ul>\n\n</div>"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%postgres\nSELECT schema_name, schema_owner\nFROM information_schema.schemata\nWHERE schema_name IN ('ods', 'tdm', 'dwh')\nORDER BY schema_name;",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "sql",
+          "editOnDblClick": false,
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/sql",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_14",
+      "id": "paragraph_start_here_14",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY",
+      "title": "List the three schemas"
+    },
+    {
+      "text": "%md\n## 5. Your turn\n\nEverything works. Now create your own notebook (**Notebook > Create new Note** at the top of the page) and build the pipeline:\n\n1. Fetch **all** pages from the API, not only the first.\n2. Save the raw data in `ods`.\n3. Split it into tidy tables in `tdm`.\n4. Build tables for reports in `dwh`, and answer some questions with SQL.\n\n**Good to know**\n\n- Variables are shared between `%python` paragraphs, so what you create in one can be used in the next.\n- After a restart the variables are gone, but your notebooks, files, libraries and database tables are still there. Just run the paragraphs again.\n- Files you save with a simple name, such as `open(\"parts.json\", \"w\")`, are stored in `/data/files` and are kept too.\n- Need another library? Run `pip install name-of-library` in a `%sh` paragraph.",
+      "user": "anonymous",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "markdown",
+          "editOnDblClick": true,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/markdown",
+        "editorHide": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_15",
+      "id": "paragraph_start_here_15",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "FINISHED",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "HTML",
+            "data": "<div class=\"markdown-body\">\n<h2>5. Your turn</h2>\n<p>Everything works. Now create your own notebook (<strong>Notebook &gt; Create new Note</strong> at the top of the page) and build the pipeline:</p>\n<ol>\n<li>Fetch <strong>all</strong> pages from the API, not only the first.</li>\n<li>Save the raw data in <code>ods</code>.</li>\n<li>Split it into tidy tables in <code>tdm</code>.</li>\n<li>Build tables for reports in <code>dwh</code>, and answer some questions with SQL.</li>\n</ol>\n<p><strong>Good to know</strong></p>\n<ul>\n<li>Variables are shared between <code>%python</code> paragraphs, so what you create in one can be used in the next.</li>\n<li>After a restart the variables are gone, but your notebooks, files, libraries and database tables are still there. Just run the paragraphs again.</li>\n<li>Files you save with a simple name, such as <code>open(&quot;parts.json&quot;, &quot;w&quot;)</code>, are stored in <code>/data/files</code> and are kept too.</li>\n<li>Need another library? Run <code>pip install name-of-library</code> in a <code>%sh</code> paragraph.</li>\n</ul>\n\n</div>"
+          }
+        ]
+      }
+    }
+  ],
+  "name": "Start Here",
+  "id": "2STARTHER",
+  "defaultInterpreterGroup": "python",
+  "version": "0.12.1",
+  "noteParams": {},
+  "noteForms": {},
+  "angularObjects": {},
+  "config": {
+    "isZeppelinNotebookCronEnable": false,
+    "looknfeel": "default",
+    "personalizedMode": "false"
+  },
+  "info": {}
+}
