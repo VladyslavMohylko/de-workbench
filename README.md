@@ -4,6 +4,8 @@ A small practice workshop for **data engineering**, on your own computer. You ne
 
 You will take data from one place, store it, clean it, and answer questions with it. That is what data engineers do at work, only with bigger data.
 
+**See it first:** [watch the video tour](video/de-workbench-tour.mp4) (under 3 minutes, with sound). On GitHub, the link opens a page where you can play or download it. The small pipeline in the video is only a demonstration. It is not part of this project: your database starts empty, and building the pipeline is your job.
+
 **In a hurry?** Install [Docker Desktop, git and make](#2-what-you-need-to-install), then go to the [quick start](#3-quick-start).
 
 ## Contents
@@ -846,8 +848,10 @@ de-workbench/
 │   ├── entrypoint.sh           runs each time Zeppelin starts
 │   ├── configure_interpreters.py   connects %python, %sh and %postgres
 │   └── notebooks/              the "Start Here" notebook
-└── postgres/
-    └── init.sql                creates the schemas ods, tdm and dwh
+├── postgres/
+│   └── init.sql                creates the schemas ods, tdm and dwh
+└── video/
+    └── de-workbench-tour.mp4   the video tour
 ```
 
 Your own notebooks and tables are **not** in this folder. They live in three Docker volumes:
