@@ -21,6 +21,7 @@ You will take data from one place, store it, clean it, and answer questions with
 11. [Change ports or the password](#11-change-ports-or-the-password)
 12. [When something goes wrong](#12-when-something-goes-wrong)
 13. [Project structure](#13-project-structure)
+14. [For the maintainer](#14-for-the-maintainer)
 
 ---
 
@@ -233,6 +234,7 @@ Use one language per paragraph.
 - **The first run is slower.** After a start, the first paragraph of each kind needs a few extra seconds.
 - **Variables are shared.** What you create in one `%python` paragraph can be used in the next. After a restart the variables are gone, so run the paragraphs again from the top.
 - **Your results from SQL** are shown as a table. `%postgres` shows at most 1000 rows.
+- **Python is version 3.14**, in its plain form. Tips from the internet that start with `!` or `%`, such as `!pip install` or `%matplotlib inline`, are for a different tool (Jupyter) and give an error here. Use a `%sh` paragraph instead.
 
 ### Install a Python library
 
@@ -242,6 +244,23 @@ A **library** is extra code written by others. Install one in a `%sh` paragraph.
 %sh
 pip install requests pandas psycopg2-binary
 ```
+
+### Draw a chart
+
+For a table made with `%postgres`, or with `z.show(...)` from Python, click the small chart icons above the result.
+
+To draw with Python, first install `matplotlib` in a `%sh` paragraph (`pip install matplotlib`). Then end your paragraph with these two last lines:
+
+```text
+%python
+import matplotlib.pyplot as plt
+
+plt.bar(["in stock", "out of stock"], [3, 1])
+z.show(plt)
+plt.close()
+```
+
+Use `z.show(plt)`, not `plt.show()`, which may show nothing. Without `plt.close()` you see the chart twice.
 
 ### Where are my files?
 
@@ -274,6 +293,8 @@ A change is visible in the API at once. That lets you practise what happens when
 > The catalog goes back to its 100 default parts each time the page loads, also in a second tab. The button **Reset to defaults** does the same.
 >
 > So to test a change: edit a value, **leave the page open without refreshing it**, go to Zeppelin, and fetch the data again.
+
+Everyone who uses this provider sees the same data. If the page is refreshed while your code is still fetching, some pages can hold edited parts and others the defaults. Just fetch again.
 
 The provider has no database. Its data is only in memory. Your own tables in Postgres are not affected by a reset.
 
@@ -321,7 +342,7 @@ http://localhost:8000/api/v1/parts?page=1&page_size=10
 ```
 
 - `page`: which page you want. The first is 1.
-- `page_size`: how many parts per page. The default is **10**, the maximum is **50**.
+- `page_size`: how many parts per page. The default is **10**, the maximum is **50**. So you can never get everything with one call, and you need a loop.
 
 So with the default size, 100 parts make 10 pages. The answer looks like this:
 
@@ -683,7 +704,7 @@ For one program only, add its name at the end:
 | Files in `/data/files` | kept | kept | **deleted** |
 | Installed Python libraries | kept | kept | **deleted** |
 | Database tables and data | kept | kept | **deleted** |
-| Options changed on Zeppelin's **Interpreter** page | kept | kept, unless you changed `.env` | lost |
+| Options changed on Zeppelin's **Interpreter** page | kept | kept, unless you changed `.env` or updated the project | lost |
 | Python variables in a notebook | lost | lost | lost |
 | Edits on the car parts page | lost | lost | lost |
 | Your settings in `.env` | kept | kept | kept |
@@ -747,7 +768,7 @@ make logs
 | `No rule to make target` | You are in the wrong folder, or there is a typing mistake. Run `cd ~/de-workbench` first. |
 | `Port 8080 is already used by another program` | Close that program, or [change the port](#11-change-ports-or-the-password). |
 | The build stops with a download error | Check your internet and run `make start` again. |
-| `no space left on device` | Free some disk space. In Docker Desktop, **Settings > Resources** shows how much Docker may use. |
+| `no space left on device` | Docker's own disk is full, even if your computer has space left. See [Docker is full](#docker-is-full). |
 | The browser cannot open the page | Run `make status`. Wait until it says `healthy`. Use `http://`, not `https://`. |
 
 ### Working in Zeppelin
@@ -760,12 +781,34 @@ make logs
 | `relation "..." does not exist` | The table is not there yet, or the schema name is missing. Write `tdm.part`, not `part`. |
 | `current transaction is aborted` | An earlier SQL command in Python failed. Run `connection.rollback()`, fix that command, and try again. |
 | `ON CONFLICT DO UPDATE command cannot affect row a second time` | Your `SELECT` gives the same key twice. See [Traps in the data](#traps-in-the-data). |
+| `SyntaxError: invalid syntax` at a line with `!` | `!pip` does not work here. Use `%sh` and `pip install ...` in its own paragraph. |
+| `Unterminated dollar quote` | `%postgres` cannot run functions written between `$$` and `$$`. Use `make psql` for those. |
 | A SQL paragraph runs forever | Often a Python connection is still open and blocks the table. Run `connection.close()` in a `%python` paragraph. |
 | `password authentication failed` | The password in `.env` and in the database are different. See [Change ports or the password](#11-change-ports-or-the-password). |
 | My edit in the catalog is gone | The page was opened or refreshed, and that resets it. See [The web page](#the-web-page). |
 | Python hangs, or behaves strangely | Click **anonymous** (top right) > **Interpreter**, and then **Restart** next to `python`. Your notebooks stay, your variables are lost. |
 
 Read the **last line** of an error message first. It usually says what is wrong.
+
+### Docker is full
+
+Docker has its own disk with a size limit. All your Docker projects share it. See what uses the space:
+
+```bash
+docker system df
+```
+
+Two safe ways to get space back:
+
+- Delete old build leftovers. No project loses data, but the next build of each project takes longer:
+
+  ```bash
+  docker builder prune
+  ```
+
+- Give Docker a bigger disk: Docker Desktop > **Settings > Resources**.
+
+> **WARNING:** do not run `docker volume prune` or `docker system prune --volumes`. Volumes hold your notebooks and your database, and the data of your other Docker projects.
 
 ### Start from zero
 
@@ -814,3 +857,33 @@ Your own notebooks and tables are **not** in this folder. They live in three Doc
 | `de-workbench_zeppelin-data` | your notebooks and files |
 | `de-workbench_zeppelin-python` | the Python libraries you installed |
 | `de-workbench_postgres-data` | the database |
+
+---
+
+## 14. For the maintainer
+
+You do not need this part to do the exercises. It explains a few decisions, for whoever changes this project.
+
+- **Own Zeppelin image.** The official `apache/zeppelin` image takes about 10 GB and has Python 3.7. `zeppelin/Dockerfile` builds one of about 0.9 GB from the official Zeppelin 0.12.1 download, with only the `python`, `sh`, `md`, `postgres` and `angular` interpreters.
+- **Plain Python, no IPython.** Zeppelin's IPython mode does not start on Python 3.14, so it is switched off.
+- **Libraries are not preinstalled.** Installing them is part of the exercise. They live in the volume `zeppelin-python`. A newer Python version in the image needs a new volume, so install the libraries again after such an update.
+- **Pinned images.** The Python, Java and Node images are pinned with `@sha256:...`, so an update does not trigger the big download again. It also means security updates arrive only when you change these values.
+- **No logins.** Zeppelin has no password and can run any command. That is why all ports are open to this computer only (`127.0.0.1`). Keep it that way.
+- **One data reset for all.** The catalog page calls `POST /api/v1/parts/reset` each time it loads.
+
+Run the API tests from the project folder:
+
+```bash
+docker run --rm -v "$PWD/data-provider/backend:/src:ro" python:3.14-slim-bookworm \
+  sh -c "cp -r /src /app && cd /app && pip install -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
+```
+
+### What was tested
+
+| | Status |
+|---|---|
+| macOS on Apple Silicon | The whole workbench, from `make start` to `make clean` |
+| Intel/AMD images | The API and Zeppelin, on a Mac that imitates such a processor |
+| Windows with WSL2 | **Not tested yet** on a real computer |
+| Intel Mac | **Not tested yet** on a real computer |
+| Time, download and disk space of the first start | **Estimates**, not measured |
