@@ -1,0 +1,254 @@
+{
+  "paragraphs": [
+    {
+      "title": "Install libraries",
+      "text": "\n%sh\npip install requests pandas psycopg2-binary requests",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 23:44:36.573",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "sh",
+          "editOnDblClick": false,
+          "completionSupport": false
+        },
+        "editorMode": "ace/mode/sh",
+        "title": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "start_here_05",
+      "id": "paragraph_start_here_05",
+      "dateCreated": "2026-01-01 00:00:00.000",
+      "status": "READY"
+    },
+    {
+      "text": "%python\nimport psycopg2\nimport requests\nimport json\nfrom typing import Optional, Dict, List\n",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:36:35.248",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797801766627_1552083558",
+      "id": "paragraph_1797801766627_1552083558",
+      "dateCreated": "2026-12-20 21:22:46.627",
+      "status": "READY"
+    },
+    {
+      "text": "%python\ndef fetch_next(page: int) -> (bool, Optional[Dict]):\n    try: \n        r = requests.get('http://data-provider:8000/api/v1/parts', params={\"page\": page+1})\n    except Exception as ex:\n        print(f\"response code: {r}, response body:str({ex})\")\n        return False, None\n    \n    if r.status_code != 200:\n        print(f\"response code: {r.status_code}, response body:str({r.json()})\")\n        return False, None\n\n    return True, r.json()\n\ncurrent_page: int = 0\nrun_cycle: bool = True\nl = []\nwhile run_cycle:\n    print(f\"retrieeving next page={current_page}...\")\n    outcome, response_body = fetch_next(current_page)\n    \n    if not outcome or response_body is None:\n        run_cycle = False\n    else:\n        l.append(response_body.get(\"items\"))\n        current_page += 1\n        response_body.get(\"has_next\")\n\n        if not response_body.get(\"has_next\"):\n            run_cycle = False\n        \n    \nfor i in l:\n    print(i)",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:36:38.315",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797798938456_1045296514",
+      "id": "paragraph_1797798938456_1045296514",
+      "dateCreated": "2026-12-20 20:35:38.456",
+      "status": "READY"
+    },
+    {
+      "text": "%postgres\n-- DROP TABLE ods.raw_parts;\nCREATE TABLE IF NOT EXISTS ods.raw_parts (\n    id serial NOT NULL PRIMARY KEY,\n    response json NOT NULL\n);",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:36:41.270",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "sql",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797801490577_800350675",
+      "id": "paragraph_1797801490577_800350675",
+      "dateCreated": "2026-12-20 21:18:10.577",
+      "status": "READY"
+    },
+    {
+      "text": "%python\n\nprint(json.dumps(l[8][8], indent=4))\n",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:36:43.625",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797802033093_1641122596",
+      "id": "paragraph_1797802033093_1641122596",
+      "dateCreated": "2026-12-20 21:27:13.093",
+      "status": "READY"
+    },
+    {
+      "text": "%python\n\nconnection = psycopg2.connect()\ncursor = connection.cursor()\n\nfor page in l:\n    for item in page:\n        v = json.dumps(item) # .replace(\"'\", \"\\\"\") \n        stmt: str = f\"INSERT INTO ods.raw_parts (response) VALUES ('{v}')\"\n        print(stmt)\n        cursor.execute(stmt)\nconnection.commit()\nconnection.close()\n",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:36:55.510",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "python",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797801740510_1927599688",
+      "id": "paragraph_1797801740510_1927599688",
+      "dateCreated": "2026-12-20 21:22:20.511",
+      "status": "READY"
+    },
+    {
+      "text": "%postgres\n\nSELECT count(1) FROM ods.raw_parts;",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:37:01.209",
+      "progress": 0,
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9.0,
+        "results": {},
+        "enabled": true,
+        "editorSetting": {
+          "params": {},
+          "forms": {},
+          "language": "sql",
+          "editOnDblClick": false,
+          "completionSupport": true
+        }
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {},
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797802554991_2104913160",
+      "id": "paragraph_1797802554991_2104913160",
+      "dateCreated": "2026-12-20 21:35:54.991",
+      "status": "READY"
+    },
+    {
+      "text": "%postgres\n",
+      "user": "anonymous",
+      "dateUpdated": "2026-12-20 22:37:08.463",
+      "progress": 0,
+      "config": {},
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1797806228462_1481806139",
+      "id": "paragraph_1797806228462_1481806139",
+      "dateCreated": "2026-12-20 22:37:08.462",
+      "status": "READY",
+      "results": {}
+    }
+  ],
+  "name": "extract",
+  "id": "2EXTRACT0",
+  "defaultInterpreterGroup": "python",
+  "version": "0.12.1",
+  "noteParams": {},
+  "noteForms": {},
+  "angularObjects": {},
+  "config": {
+    "isZeppelinNotebookCronEnable": false,
+    "looknfeel": "default",
+    "personalizedMode": "false"
+  },
+  "info": {}
+}

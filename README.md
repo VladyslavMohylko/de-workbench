@@ -381,6 +381,8 @@ You move the data through three schemas. Each one has one job:
 
 The examples below give you a start, not the whole solution. Paste them into your own notebook. They need the libraries from the **Start Here** notebook.
 
+The notebook **extract** shows one way to do the first part of Step 1: it fetches every page and saves each part as raw JSON in the table `ods.raw_parts`. Run its paragraphs from top to bottom. Each run of the insert paragraph adds all 100 parts again, so empty the table first (`TRUNCATE ods.raw_parts;`) if you run it a second time.
+
 ### Step 1: raw data into `ods`
 
 One simple table is enough: one row per part, with the whole record in a `jsonb` column (a column type that stores JSON).
@@ -847,7 +849,7 @@ de-workbench/
 │   ├── Dockerfile              Zeppelin 0.12.1 with Python 3.14
 │   ├── entrypoint.sh           runs each time Zeppelin starts
 │   ├── configure_interpreters.py   connects %python, %sh and %postgres
-│   └── notebooks/              the "Start Here" notebook
+│   └── notebooks/              the "Start Here" and "extract" notebooks
 ├── postgres/
 │   └── init.sql                creates the schemas ods, tdm and dwh
 └── video/
