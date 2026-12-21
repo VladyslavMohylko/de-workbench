@@ -715,6 +715,8 @@ For one program only, add its name at the end:
 
 After you restart the computer, the workbench starts again together with Docker Desktop, unless you had stopped it with `make stop`. Notebooks, files and tables are kept.
 
+**Notebooks that come with the project** (such as Start Here and extract) are copied into Zeppelin once. When an update adds a new one, get it with `git pull` and then `make start`. Notebooks you changed or deleted are left as they are. If you already have a notebook with the same name, the new one waits: rename yours and run `make restart-zeppelin`.
+
 Before `make clean`, export the notebooks you want to keep (see [Where are my files?](#where-are-my-files)).
 
 ---
@@ -875,6 +877,7 @@ You do not need this part to do the exercises. It explains a few decisions, for 
 - **Libraries are not preinstalled.** Installing them is part of the exercise. They live in the volume `zeppelin-python`. A newer Python version in the image needs a new volume, so install the libraries again after such an update.
 - **Pinned images.** The Python, Java and Node images are pinned with `@sha256:...`, so an update does not trigger the big download again. It also means security updates arrive only when you change these values.
 - **No logins.** Zeppelin has no password and can run any command. That is why all ports are open to this computer only (`127.0.0.1`). Keep it that way.
+- **Shipped notebooks are copied once each.** `zeppelin/entrypoint.sh` copies every `.zpln` file from `zeppelin/notebooks/` that is not yet listed in `/data/.shipped-notebooks` on the volume, then lists it. So a new file reaches existing volumes on their next start, and edited or deleted ones are left alone. Give each new notebook its own note id (the part after the last `_` in the file name); a file whose id or name is already taken on the volume is skipped, with a message in `make logs-zeppelin`.
 - **One data reset for all.** The catalog page calls `POST /api/v1/parts/reset` each time it loads.
 
 Run the API tests from the project folder:
