@@ -227,3 +227,6 @@ node_modules/
 
 # macOS
 .DS_Store
+
+# Zeppelin moves deleted notebooks here
+zeppelin/notebooks/~Trash/

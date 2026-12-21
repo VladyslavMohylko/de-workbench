@@ -58,7 +58,7 @@ help:
 	@echo "  make init       Build the images and create the database schemas"
 	@echo ""
 	@echo "  make psql       Open a SQL prompt in the database (\\q to leave)"
-	@echo "  make clean      DELETE everything: database, notebooks, files. Asks first"
+	@echo "  make clean      DELETE database, files and libraries (not notebooks). Asks first"
 	@echo ""
 	@echo "To work with one service only, add -provider, -zeppelin or -postgres:"
 	@echo "  make restart-zeppelin     make logs-provider     make init-postgres"
@@ -151,10 +151,10 @@ psql: check-docker
 clean: check-docker
 	@echo "This permanently DELETES:"
 	@echo "  - the database with all your tables"
-	@echo "  - all Zeppelin notebooks and files you created"
+	@echo "  - the files in Zeppelin's /data/files"
 	@echo "  - the Python libraries you installed"
 	@echo "There is no undo. To only switch things off, use \"make stop\" instead."
-	@echo "To keep a notebook, first export it in Zeppelin (button \"Export this note\")."
+	@echo "Your notebooks are kept: they are files in zeppelin/notebooks."
 	@echo ""
 	@read -r -p "Type yes to delete everything: " answer; \
 	if [ "$$answer" = "yes" ]; then \

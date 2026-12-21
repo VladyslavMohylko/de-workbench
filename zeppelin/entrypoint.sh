@@ -2,47 +2,19 @@
 # Runs every time the Zeppelin container starts.
 set -euo pipefail
 
-# 1. Folders on the persistent volume.
-mkdir -p /data/notebooks /data/files
+# 1. Your files live on the persistent volume.
+mkdir -p /data/files
 
-# 2. Copy each notebook that comes with the project, once. The file
-#    /data/.shipped-notebooks lists the ones already copied, so your edits are
-#    never overwritten and a notebook you deleted does not come back. A notebook
-#    added to the project later (git pull, then make start) is copied on the
-#    next start.
-shipped_list=/data/.shipped-notebooks
-if [ ! -e "$shipped_list" ]; then
-  : > "$shipped_list"
-  # Volumes made before this list existed got only "Start Here", on their first
-  # start (they have the old marker file). Do not bring it back if deleted.
-  if [ -e /data/.starter-notebook-copied ]; then
-    echo "Start Here_2STARTHER.zpln" >> "$shipped_list"
-  fi
+# 2. Notebooks live in the project folder zeppelin/notebooks, mounted here at
+#    /notebooks, so they are plain files you can commit with git.
+if ! touch /notebooks/.write-test 2>/dev/null; then
+  echo "Zeppelin cannot save notebooks in the project folder zeppelin/notebooks."
+  echo "It runs as user id 1000; make that folder writable for this user id."
+  exit 1
 fi
-for src in /opt/workbench/notebooks/*.zpln; do
-  [ -e "$src" ] || continue
-  file=$(basename "$src")
-  grep -qxF "$file" "$shipped_list" && continue
-  base=${file%.zpln}   # files are named "<notebook name>_<note id>.zpln"
-  name=${base%_*}
-  id=${base##*_}
-  # Zeppelin cannot load two notes with the same id, or two with the same name
-  # in one folder. If yours clashes, wait: it is copied once you rename yours.
-  clash=$(find /data/notebooks -path /data/notebooks/.git -prune -o -name "*_${id}.zpln" -print -quit)
-  for have in /data/notebooks/*.zpln; do
-    [ -n "$clash" ] && break
-    [ -e "$have" ] || continue
-    have_base=$(basename "$have" .zpln)
-    [ "${have_base%_*}" = "$name" ] && clash=$have
-  done
-  if [ -n "$clash" ]; then
-    echo "Not copying the notebook \"$name\": it clashes with $clash"
-    continue
-  fi
-  cp "$src" "/data/notebooks/$file"
-  echo "$file" >> "$shipped_list"
-  echo "Copied the notebook \"$name\""
-done
+rm -f /notebooks/.write-test
+#    Older versions kept notebooks on the volume. Move them over, once.
+/usr/local/bin/python3 -I /opt/workbench/move_notebooks.py
 
 # 3. Point the %python, %sh and %postgres paragraphs at the right things.
 #    (The full path is the image's own Python, not the one you install into.)

@@ -266,18 +266,29 @@ Use `z.show(plt)`, not `plt.show()`, which may show nothing. Without `plt.close(
 
 ### Where are my files?
 
-| What | Where, inside the Zeppelin container |
+| What | Where |
 |---|---|
-| Your notebooks | `/data/notebooks` |
-| Files your code creates, for example `open("parts.json", "w")` | `/data/files` |
+| Your notebooks | In the project folder, in `zeppelin/notebooks/`. Each notebook is one `.zpln` file, named `<notebook name>_<note id>.zpln`. A folder in Zeppelin is a folder there too. |
+| Files your code creates, for example `open("parts.json", "w")` | Inside the Zeppelin container, in `/data/files` |
 
-To save one notebook on your computer, open it and click the download icon **Export this note**. To load it again, use **Import Note** on the home page.
+Zeppelin saves a notebook to its file as you work, including the outputs of the paragraphs you ran.
 
-To copy everything at once, run these commands in your terminal, in the project folder:
+**Share a notebook** through git, like any other file of the project:
+
+```bash
+git add zeppelin/notebooks
+git commit -m "Add my notebook"
+git push
+```
+
+**Get notebooks from others** with `git pull`, then `make restart-zeppelin`. Zeppelin reads the folder when it starts.
+
+Notebooks deleted in Zeppelin go to `zeppelin/notebooks/~Trash/`, which git ignores.
+
+To copy your files out of the container, run in the project folder:
 
 ```bash
 mkdir -p ~/workbench-backup
-docker compose cp zeppelin:/data/notebooks ~/workbench-backup/
 docker compose cp zeppelin:/data/files ~/workbench-backup/
 ```
 
@@ -683,7 +694,7 @@ Run these in your terminal, inside the project folder. `make` alone prints a sho
 | `make logs` | Shows the messages of all programs. Leave with **Ctrl + C** |
 | `make init` | Builds the images and creates the three schemas if they are missing. Safe to repeat |
 | `make psql` | Opens a SQL prompt in the terminal. Leave with `\q` |
-| `make clean` | **Deletes everything**: database, notebooks, files, libraries. You must type `yes` first |
+| `make clean` | **Deletes** the database, your files in `/data/files` and your libraries. Notebooks in `zeppelin/notebooks/` are kept. You must type `yes` first |
 
 For one program only, add its name at the end:
 
@@ -704,7 +715,7 @@ For one program only, add its name at the end:
 
 | | `make stop`, then `make start` | `make restart` | `make clean` |
 |---|---|---|---|
-| Your notebooks | kept | kept | **deleted** |
+| Your notebooks (files in `zeppelin/notebooks/`) | kept | kept | kept |
 | Files in `/data/files` | kept | kept | **deleted** |
 | Installed Python libraries | kept | kept | **deleted** |
 | Database tables and data | kept | kept | **deleted** |
@@ -715,9 +726,9 @@ For one program only, add its name at the end:
 
 After you restart the computer, the workbench starts again together with Docker Desktop, unless you had stopped it with `make stop`. Notebooks, files and tables are kept.
 
-**Notebooks that come with the project** (such as Start Here and extract) are copied into Zeppelin once. When an update adds a new one, get it with `git pull` and then `make start`. Notebooks you changed or deleted are left as they are. If you already have a notebook with the same name, the new one waits: rename yours and run `make restart-zeppelin`.
+Your notebooks are files in the project folder, so `make clean` does not touch them. Before `make clean`, copy out the files in `/data/files` you want to keep (see [Where are my files?](#where-are-my-files)).
 
-Before `make clean`, export the notebooks you want to keep (see [Where are my files?](#where-are-my-files)).
+**Updating from an older version.** Older versions kept notebooks inside Docker. On the first start after `git pull`, Zeppelin moves them into `zeppelin/notebooks/`, once. A notebook that differs from the project's copy with the same name or note id, such as your edited Start Here, arrives as "Start Here (mine)". The old folder stays in the container as a backup, in `/data/notebooks-before-move`.
 
 ---
 
@@ -751,7 +762,7 @@ make restart
 3. Put the same password into `.env`, at `POSTGRES_PASSWORD=`.
 4. Run `make restart`.
 
-**Database name and user.** Choose `POSTGRES_DB` and `POSTGRES_USER` before your first `make start`. To change them later, you need `make clean`, which deletes all your work.
+**Database name and user.** Choose `POSTGRES_DB` and `POSTGRES_USER` before your first `make start`. To change them later, you need `make clean`, which deletes your database, files and libraries.
 
 ---
 
@@ -814,11 +825,11 @@ Two safe ways to get space back:
 
 - Give Docker a bigger disk: Docker Desktop > **Settings > Resources**.
 
-> **WARNING:** do not run `docker volume prune` or `docker system prune --volumes`. Volumes hold your notebooks and your database, and the data of your other Docker projects.
+> **WARNING:** do not run `docker volume prune` or `docker system prune --volumes`. Volumes hold your files, libraries and database, and the data of your other Docker projects.
 
 ### Start from zero
 
-This deletes **all** your work. Export your notebooks first.
+This deletes your database, your files in `/data/files` and your installed libraries. Your notebooks in `zeppelin/notebooks/` are kept.
 
 ```bash
 make clean
@@ -851,18 +862,19 @@ de-workbench/
 │   ├── Dockerfile              Zeppelin 0.12.1 with Python 3.14
 │   ├── entrypoint.sh           runs each time Zeppelin starts
 │   ├── configure_interpreters.py   connects %python, %sh and %postgres
-│   └── notebooks/              the "Start Here" and "extract" notebooks
+│   ├── move_notebooks.py       moves notebooks of older versions out of Docker, once
+│   └── notebooks/              all notebooks: Zeppelin reads and saves them here
 ├── postgres/
 │   └── init.sql                creates the schemas ods, tdm and dwh
 └── video/
     └── de-workbench-tour.mp4   the video tour
 ```
 
-Your own notebooks and tables are **not** in this folder. They live in three Docker volumes:
+Your notebooks are in this folder, in `zeppelin/notebooks/`. Everything else you make lives in three Docker volumes:
 
 | Volume | What is inside |
 |---|---|
-| `de-workbench_zeppelin-data` | your notebooks and files |
+| `de-workbench_zeppelin-data` | your files |
 | `de-workbench_zeppelin-python` | the Python libraries you installed |
 | `de-workbench_postgres-data` | the database |
 
@@ -877,7 +889,7 @@ You do not need this part to do the exercises. It explains a few decisions, for 
 - **Libraries are not preinstalled.** Installing them is part of the exercise. They live in the volume `zeppelin-python`. A newer Python version in the image needs a new volume, so install the libraries again after such an update.
 - **Pinned images.** The Python, Java and Node images are pinned with `@sha256:...`, so an update does not trigger the big download again. It also means security updates arrive only when you change these values.
 - **No logins.** Zeppelin has no password and can run any command. That is why all ports are open to this computer only (`127.0.0.1`). Keep it that way.
-- **Shipped notebooks are copied once each.** `zeppelin/entrypoint.sh` copies every `.zpln` file from `zeppelin/notebooks/` that is not yet listed in `/data/.shipped-notebooks` on the volume, then lists it. So a new file reaches existing volumes on their next start, and edited or deleted ones are left alone. Give each new notebook its own note id (the part after the last `_` in the file name); a file whose id or name is already taken on the volume is skipped, with a message in `make logs-zeppelin`.
+- **Notebooks are a folder of the project.** `docker-compose.yml` mounts `zeppelin/notebooks/` at `/notebooks`, and Zeppelin stores notes there with `VFSNotebookRepo`, plain files. The default `GitNotebookRepo` would create a `.git` folder inside the project. Zeppelin runs as user id 1000; on a Mac and with WSL's first user this just works, on a Linux user with another id it cannot save. Every note needs its own id (the part after the last `_` in the file name); Zeppelin cannot load two notes with the same id. Zeppelin reads the folder only at start, so after `git pull` run `make restart-zeppelin`.
 - **One data reset for all.** The catalog page calls `POST /api/v1/parts/reset` each time it loads.
 
 Run the API tests from the project folder:

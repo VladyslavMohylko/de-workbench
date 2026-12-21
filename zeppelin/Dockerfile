@@ -59,8 +59,8 @@ RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends curl procps tini >/dev/null \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 1000 --shell /bin/bash zeppelin \
- && mkdir -p /data /opt/venv \
- && chown zeppelin:zeppelin /data /opt/venv
+ && mkdir -p /data /opt/venv /notebooks \
+ && chown zeppelin:zeppelin /data /opt/venv /notebooks
 
 COPY --from=eclipse-temurin:11-jre-jammy@sha256:89de345dad2c8d1049b3239536789c510dc0477fb021a4dd78c4a83202b604bb /opt/java/openjdk /opt/java/openjdk
 COPY --from=download --chown=zeppelin:zeppelin /opt/zeppelin /opt/zeppelin
@@ -71,11 +71,13 @@ USER zeppelin
 # libraries is part of the exercise. It is a volume, so they stay installed.
 RUN python -m venv /opt/venv
 
-COPY --chown=zeppelin:zeppelin entrypoint.sh configure_interpreters.py /opt/workbench/
-COPY --chown=zeppelin:zeppelin notebooks/ /opt/workbench/notebooks/
+COPY --chown=zeppelin:zeppelin entrypoint.sh configure_interpreters.py move_notebooks.py /opt/workbench/
 
 # OUTPUT_LIMIT is the biggest result one paragraph may show, in bytes. The default
 # of 100 KB would cut off longer text, such as the whole catalog printed as JSON.
+# Notebooks are plain files in /notebooks (the project folder zeppelin/notebooks,
+# mounted by docker-compose.yml). VFSNotebookRepo stores them without Zeppelin's
+# own git history, which would put a .git folder inside the project.
 ENV JAVA_HOME=/opt/java/openjdk \
     PATH=/opt/venv/bin:/opt/java/openjdk/bin:$PATH \
     PIP_NO_CACHE_DIR=1 \
@@ -83,7 +85,8 @@ ENV JAVA_HOME=/opt/java/openjdk \
     ZEPPELIN_HOME=/opt/zeppelin \
     ZEPPELIN_ADDR=0.0.0.0 \
     ZEPPELIN_RUN_MODE=local \
-    ZEPPELIN_NOTEBOOK_DIR=/data/notebooks \
+    ZEPPELIN_NOTEBOOK_DIR=/notebooks \
+    ZEPPELIN_NOTEBOOK_STORAGE=org.apache.zeppelin.notebook.repo.VFSNotebookRepo \
     ZEPPELIN_INTERPRETER_GROUP_DEFAULT=python \
     ZEPPELIN_INTERPRETER_OUTPUT_LIMIT=2000000 \
     ZEPPELIN_MEM=-Xmx512m \

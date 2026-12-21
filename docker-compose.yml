@@ -73,7 +73,8 @@ services:
       # Zeppelin must know its port on your computer to accept http://127.0.0.1:<port>.
       ZEPPELIN_HOST_PORT: ${ZEPPELIN_PORT:-8080}
     volumes:
-      - zeppelin-data:/data          # your notebooks and files
+      - ./zeppelin/notebooks:/notebooks  # your notebooks: files in this project, so git sees them
+      - zeppelin-data:/data          # your files
       - zeppelin-python:/opt/venv    # the Python libraries you install
     depends_on:
       postgres:
