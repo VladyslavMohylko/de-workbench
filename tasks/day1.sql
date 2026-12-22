@@ -11,7 +11,41 @@ select
 	(select count(*) from dwh.dim_part) as parts,
 	(select count(*) from dwh.dim_customer) as customers;
 
---task3
+--task3 
+select 
+	part_id, 
+	sku, 
+	part_name, 
+	round(list_price, 2), 
+	list_currency_code
+from dwh.dim_part as dp
+order by list_price desc, part_id asc
+limit 5;
+
+--task4
+select distinct dp.category_group 
+from dwh.dim_part AS dp
+order by dp.category_group asc;
+
+select dp.category_group 
+from dwh.dim_part as dp
+group by dp.category_group 
+order by dp.category_group ASC;
+
+--task 5
+select
+	dc.customer_id, 
+	dc.customer_name, 
+	dc.city
+from dwh.dim_customer as dc
+where 
+	dc.country_code = 'PL'
+	and 
+	dc.customer_type = 'fleet'
+order by
+	dc.customer_name asc, 
+	dc.customer_id asc;
+
 
 
 
