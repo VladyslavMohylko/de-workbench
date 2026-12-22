@@ -59,6 +59,21 @@ where
 	dp.material is null
 order by dp.part_id asc;
 
+--task 7
+select 
+	dp.part_id 
+	, dp.part_name
+	, dp.list_price 
+	, dp.list_currency_code 
+from dwh.dim_part as dp 
+where 
+	dp.part_name ilike '%filter%'
+	and
+	dp.list_price between 10 and 30
+order by 
+	dp.list_price asc, 
+	dp.part_id asc
+;
 
 
 
