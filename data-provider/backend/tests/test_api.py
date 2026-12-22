@@ -189,3 +189,70 @@ def test_seed_is_consistent():
     for part in parts:
         fits = [(v["vendor"], v["model"], v["year_of_production"]) for v in part["compatibility"]]
         assert len(fits) == len(set(fits))
+
+
+# ---------- Orders ----------
+
+ORDERS = "/api/v1/orders"
+
+
+def fetch_all_orders(page_size=50):
+    page, found = 1, []
+    while True:
+        answer = client.get(ORDERS, params={"page": page, "page_size": page_size}).json()
+        found += answer["items"]
+        if not answer["has_next"]:
+            return found, answer
+        page += 1
+
+
+def test_orders_default_page():
+    answer = client.get(ORDERS).json()
+    assert answer["page"] == 1 and answer["page_size"] == 10 and answer["has_next"] is True
+    assert [order["order_id"] for order in answer["items"]] == list(range(1, 11))
+
+
+def test_orders_all_pages_are_complete_and_ordered_in_time():
+    found, last = fetch_all_orders()
+    assert len(found) == last["total_items"] > 10_000
+    assert [order["order_id"] for order in found] == list(range(1, len(found) + 1))
+    times = [order["ordered_at"] for order in found]
+    assert times == sorted(times)
+    assert times[0].startswith("2024-01") and times[-1].startswith("2025-12")
+    assert len({order["order_number"] for order in found}) == len(found)
+
+
+def test_orders_point_to_real_parts_and_add_up():
+    found, _ = fetch_all_orders()
+    catalog = {part["part_id"]: part for part in fetch_all()[0]}
+    for order in found:
+        assert 1 <= len(order["lines"]) <= 8
+        assert order["order_amount"] == round(sum(line["line_amount"] for line in order["lines"]), 2)
+        assert order["customer"]["customer_since"] <= order["ordered_at"][:10]
+        for line in order["lines"]:
+            part = catalog[line["part_id"]]
+            assert line["sku"] == part["sku"]
+            assert line["warehouse_code"] == part["warehouse"]["code"]
+            assert part["created_at"][:10] <= order["ordered_at"][:10]  # nothing sells before it exists
+            expected = round(line["quantity"] * line["unit_price"] * (1 - line["discount_pct"] / 100), 2)
+            assert line["line_amount"] == expected
+
+
+def test_orders_do_not_change_when_the_catalog_changes():
+    before = client.get(ORDERS, params={"page": 7, "page_size": 50}).json()
+    client.patch(f"{PARTS}/{before['items'][0]['lines'][0]['part_id']}", json={"price": 1.23})
+    assert client.get(ORDERS, params={"page": 7, "page_size": 50}).json() == before
+
+
+def test_orders_page_size_limits():
+    assert client.get(ORDERS, params={"page_size": 51}).status_code == 422
+    assert client.get(ORDERS, params={"page": 0}).status_code == 422
+    assert client.get(ORDERS, params={"page": 100_000}).json()["items"] == []
+
+
+def test_orders_are_documented():
+    spec = client.get("/openapi.json").json()
+    assert "/api/v1/orders" in spec["paths"]
+    for name in ("Order", "OrderLine", "OrderCustomer", "OrdersPage"):
+        for field, schema in spec["components"]["schemas"][name]["properties"].items():
+            assert schema.get("description"), f"{name}.{field} has no description"

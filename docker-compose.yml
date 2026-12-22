@@ -38,7 +38,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-engineer}
     ports:
       # 5433 on your computer, so it does not clash with a Postgres you may already have.
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+      # POSTGRES_BIND in .env decides who may connect: 127.0.0.1 = this computer only.
+      - "${POSTGRES_BIND:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"
     volumes:
       # Since version 18 Postgres wants the parent folder here, not .../postgresql/data.
       - postgres-data:/var/lib/postgresql
@@ -88,6 +89,25 @@ services:
       retries: 6
       start_period: 180s    # Zeppelin is a big Java program, give it time to wake up
     restart: unless-stopped
+    logging: *small-logs
+
+  # 4. The ready-made pipeline: API -> ods -> tdm -> dwh. Not started by "make start":
+  #    "make etl" runs it once, then it stops. "make erd" uses it to draw the dwh tables.
+  etl:
+    build: ./etl
+    profiles: ["tools"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-workbench}
+      PGUSER: ${POSTGRES_USER:-engineer}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-engineer}
+      PROVIDER_URL: http://data-provider:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      data-provider:
+        condition: service_healthy
     logging: *small-logs
 
 # Volumes are Docker's own storage. They survive stop, restart and rebuilds.

@@ -14,7 +14,8 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 from pydantic import TypeAdapter
 
-from models import NotFoundError, Part, PartsPage, PartUpdate, ResetResult, ValidationErrorResponse
+import orders
+from models import NotFoundError, Order, OrdersPage, Part, PartsPage, PartUpdate, ResetResult, ValidationErrorResponse
 
 HERE = Path(__file__).parent
 SEED_FILE = HERE / "data" / "parts.json"
@@ -37,6 +38,9 @@ def load_seed() -> dict[int, Part]:
 # so requests are handled one after another and no locking is needed.
 catalog = load_seed()
 
+# Two years of sales, made from the default catalog. They never change.
+order_history = TypeAdapter(list[Order]).validate_python(orders.generate(list(load_seed().values())))
+
 
 def find_part(part_id: int) -> Part:
     if part_id not in catalog:
@@ -58,6 +62,19 @@ def build_page(page: int, page_size: int) -> PartsPage:
     )
 
 
+def build_orders_page(page: int, page_size: int) -> OrdersPage:
+    total_pages = ceil(len(order_history) / page_size)
+    start = (page - 1) * page_size
+    return OrdersPage(
+        page=page,
+        page_size=page_size,
+        total_items=len(order_history),
+        total_pages=total_pages,
+        has_next=page < total_pages,
+        items=order_history[start : start + page_size],
+    )
+
+
 # ---------- Texts and examples for the OpenAPI page ----------
 
 API_DESCRIPTION = """
@@ -67,6 +84,9 @@ A catalog of car parts. It has no login and no database.
 
 Changes made on the [catalog page](/) are visible here immediately.
 Opening or reloading that page restores the default catalog.
+
+**GET /api/v1/orders** gives two years of sales (2024 and 2025) of these parts. The orders are the
+same on every computer and never change, also when you edit the catalog.
 """
 
 LIST_DESCRIPTION = f"""
@@ -105,6 +125,23 @@ PAGE_SIZE_ERROR_EXAMPLES = {
                 }
             ]
         },
+    }
+}
+
+ORDERS_DESCRIPTION = f"""
+Returns every order of 2024 and 2025, page by page, with its customer and its lines.
+The paging works exactly as for the parts: {DEFAULT_PAGE_SIZE} orders per page by default,
+{MAX_PAGE_SIZE} at most, and `has_next` says if there is another page. Orders are ordered by `order_id`,
+which is also the order in time.
+
+Amounts are in the customer's local currency (`currency_code`). Multiply them by
+`exchange_rate_to_eur` to compare orders in euros.
+"""
+
+ORDERS_EXAMPLES = {
+    "one_order": {
+        "summary": "Answer to ?page=1&page_size=1",
+        "value": build_orders_page(page=1, page_size=1).model_dump(mode="json"),
     }
 }
 
@@ -165,6 +202,36 @@ async def list_parts(
     ] = DEFAULT_PAGE_SIZE,
 ) -> PartsPage:
     return build_page(page, page_size)
+
+
+@app.get(
+    "/api/v1/orders",
+    tags=[READ],
+    summary="List orders, page by page",
+    description=ORDERS_DESCRIPTION,
+    response_description="One page of orders.",
+    responses={
+        200: {"content": {"application/json": {"examples": ORDERS_EXAMPLES}}},
+        422: {
+            "model": ValidationErrorResponse,
+            "description": f"`page` is below 1, `page_size` is not between 1 and {MAX_PAGE_SIZE}, or one of them is not a whole number.",
+            "content": {"application/json": {"examples": PAGE_SIZE_ERROR_EXAMPLES}},
+        },
+    },
+)
+async def list_orders(
+    page: Annotated[int, Query(ge=1, description="Which page to return. The first page is 1.", examples=[1])] = 1,
+    page_size: Annotated[
+        int,
+        Query(
+            ge=1,
+            le=MAX_PAGE_SIZE,
+            description=f"How many orders per page. Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}.",
+            examples=[DEFAULT_PAGE_SIZE],
+        ),
+    ] = DEFAULT_PAGE_SIZE,
+) -> OrdersPage:
+    return build_orders_page(page, page_size)
 
 
 @app.get("/api/v1/parts/{part_id}", tags=[READ], summary="Get one car part", responses={404: NOT_FOUND, 422: INVALID})

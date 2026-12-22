@@ -3,7 +3,7 @@
 FastAPI uses these classes to check incoming data and to write the OpenAPI page at /docs.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, computed_field
@@ -204,6 +204,67 @@ class PartsPage(BaseModel):
     total_pages: int = Field(description="How many pages there are with this page_size.", examples=[10])
     has_next: bool = Field(description="`true` when there is another page after this one.", examples=[True])
     items: list[Part] = Field(description="The parts on this page, ordered by part_id. Empty when the page is past the end.")
+
+
+class OrderCustomer(BaseModel):
+    """The customer, as the shop system knew them when the order was made."""
+
+    customer_id: int = Field(description="Unique number of the customer. Never changes.", examples=[138])
+    name: str = Field(description="Company name of the customer.", examples=["Smith Garage"])
+    customer_type: Literal["workshop", "retail", "fleet"] = Field(
+        description="`workshop`: a car repair shop. `retail`: a shop that sells parts on. `fleet`: a company with many vehicles.",
+        examples=["workshop"],
+    )
+    city: str = Field(description="City of the customer.", examples=["Leeds"])
+    country_code: str = Field(description="Country of the customer, 2 capital letters.", examples=["GB"])
+    customer_since: date = Field(description="Day the customer opened their account.", examples=["2022-05-17"])
+
+
+class OrderLine(BaseModel):
+    """One part in an order."""
+
+    line_number: int = Field(description="Position in the order, starting at 1.", examples=[1])
+    part_id: int = Field(description="The `part_id` of the part in the catalog.", examples=[17])
+    sku: str = Field(description="The `sku` of the part.", examples=["AC-CMP-0017"])
+    warehouse_code: str = Field(description="Warehouse the part was sent from.", examples=["RTM-01"])
+    quantity: int = Field(description="Pieces ordered.", examples=[2])
+    unit_price: float = Field(description="Price of one piece before discount, in the currency of the order.", examples=[49.9])
+    discount_pct: float = Field(description="Discount in percent, for example 8.0 for 8 %.", examples=[8.0])
+    line_amount: float = Field(
+        description="What the line costs: quantity x unit_price, minus the discount, rounded to 2 decimals.", examples=[91.82]
+    )
+
+
+class Order(BaseModel):
+    """One order with its customer and lines, in a single nested record."""
+
+    order_id: int = Field(description="Unique number of the order. Orders are numbered by time.", examples=[1])
+    order_number: str = Field(description="Order number as printed on the invoice.", examples=["SO-2024-000001"])
+    ordered_at: datetime = Field(description="When the order was placed (UTC).", examples=["2024-01-02T09:15:00Z"])
+    status: Literal["completed", "cancelled", "returned"] = Field(
+        description="`completed`: delivered and paid. `cancelled`: stopped before delivery. `returned`: sent back, the money was refunded.",
+        examples=["completed"],
+    )
+    channel: Literal["online", "phone", "counter"] = Field(description="How the customer ordered.", examples=["online"])
+    currency_code: str = Field(description="Currency of all amounts in this order: the customer's local currency.", examples=["GBP"])
+    exchange_rate_to_eur: float = Field(
+        description="Value of 1 unit of the currency in euros, in the month of the order. Multiply an amount by it to get euros.",
+        examples=[1.1712],
+    )
+    customer: OrderCustomer = Field(description="Who ordered.")
+    lines: list[OrderLine] = Field(description="The parts ordered, 1 to 8 lines.")
+    order_amount: float = Field(description="Sum of `line_amount` of all lines.", examples=[245.3])
+
+
+class OrdersPage(BaseModel):
+    """One page of the orders."""
+
+    page: int = Field(description="Number of this page. The first page is 1.", examples=[1])
+    page_size: int = Field(description="How many orders a full page holds.", examples=[10])
+    total_items: int = Field(description="How many orders there are in total.", examples=[14663])
+    total_pages: int = Field(description="How many pages there are with this page_size.", examples=[1467])
+    has_next: bool = Field(description="`true` when there is another page after this one.", examples=[True])
+    items: list[Order] = Field(description="The orders on this page, ordered by order_id. Empty when the page is past the end.")
 
 
 class ResetResult(BaseModel):

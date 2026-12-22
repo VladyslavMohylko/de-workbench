@@ -1,0 +1,2 @@
+# Exact versions of what the pipeline installs. Fetching uses Python's own urllib.
+psycopg2-binary==2.9.13

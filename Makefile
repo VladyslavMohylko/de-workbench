@@ -35,7 +35,7 @@ export BUILDX_NO_DEFAULT_ATTESTATIONS := 1
 # "up" = create and start the containers, then wait until they report "healthy".
 UP := docker compose up --detach --wait --wait-timeout 300
 
-.PHONY: help start stop restart status logs init psql clean \
+.PHONY: help start stop restart status logs init psql clean etl docs \
   start-provider   start-zeppelin   start-postgres \
   stop-provider    stop-zeppelin    stop-postgres \
   restart-provider restart-zeppelin restart-postgres \
@@ -58,6 +58,8 @@ help:
 	@echo "  make init       Build the images and create the database schemas"
 	@echo ""
 	@echo "  make psql       Open a SQL prompt in the database (\\q to leave)"
+	@echo "  make etl        Run the ready-made pipeline: fills ods, tdm and dwh"
+	@echo "  make docs       Write docs/: the dwh diagram and the SQL challenge with answers"
 	@echo "  make clean      DELETE database, files and libraries (not notebooks). Asks first"
 	@echo ""
 	@echo "To work with one service only, add -provider, -zeppelin or -postgres:"
@@ -147,6 +149,24 @@ psql: check-docker
 	@if [ -z "$$(docker compose ps --quiet --status running postgres)" ]; then \
 	  echo "The database is not running. Start it first: make start-postgres"; exit 1; fi
 	@docker compose exec postgres sh -c 'exec psql -P pager=off -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+# The ready-made pipeline. Starts the database and the data provider if needed,
+# runs once and stops. Safe to repeat.
+etl: check-docker env-file check-port-provider check-port-postgres
+	@docker compose build etl || { $(BUILD_FAILED); }
+	@echo "Running the pipeline (usually less than a minute)."
+	@docker compose run --rm etl || { echo ""; echo "The pipeline failed. The message above says why. Your data from the last good run is still there."; exit 1; }
+	@echo ""
+	@echo "ods, tdm and dwh are filled. Connect Power BI or any SQL tool:"
+	@$(MAKE) --no-print-directory info-postgres
+
+# Reads the dwh tables from the database and writes docs/dwh-erd.md, then runs every
+# query of the SQL challenge and writes the exercises, answers and queries to docs/.
+# For maintainers: run it after "make etl" when the pipeline or the challenge changed.
+docs: check-docker env-file check-port-provider check-port-postgres
+	@docker compose build etl || { $(BUILD_FAILED); }
+	@docker compose run --rm --user "$$(id -u):$$(id -g)" -v "$(CURDIR)/docs:/out" etl \
+	  sh -c 'python erd.py /out/dwh-erd.md && python challenge.py /out'
 
 clean: check-docker
 	@echo "This permanently DELETES:"
