@@ -46,6 +46,19 @@ order by
 	dc.customer_name asc, 
 	dc.customer_id asc;
 
+--task 6
+select 
+	dp.part_id, 
+	dp.part_name, 
+	dp.description, 
+	dp.material
+from dwh.dim_part as dp 
+where 
+	dp.description is null 
+	or 
+	dp.material is null
+order by dp.part_id asc;
+
 
 
 
