@@ -75,5 +75,33 @@ order by
 	dp.part_id asc
 ;
 
+--task 8
+select 
+	line_number
+	, part_id
+	, quantity
+	, unit_price
+	, discount_pct
+	, net_amount
+	, currency_code
+from dwh.fact_sales
+where order_number = 'SO-2025-000100'
+order by line_number asc;
+
+--task 9
+select
+	order_number
+	, line_number
+	, ordered_at
+	, net_amount
+	, currency_code
+from dwh.fact_sales as t
+where
+	order_status = 'returned'
+order by 
+	ordered_at desc
+	, line_number asc
+limit 10
+;
 
 
