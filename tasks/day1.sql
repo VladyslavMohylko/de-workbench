@@ -104,4 +104,23 @@ order by
 limit 10
 ;
 
+--task 10
+select
+	vendor
+	, model
+	, year_of_production
+	, fuel_type
+	, power_hp
+from dwh.dim_vehicle as dv
+where 
+	fuel_type in ('electric', 'hybrid')
+	and 
+	power_hp > 150
+order by 
+	power_hp desc
+	, vendor asc
+	, model asc
+	, year_of_production asc
+;
+
 
