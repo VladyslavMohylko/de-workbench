@@ -43,6 +43,15 @@ from dwh.dim_customer as dc
 group by customer_type
 order by count(*) desc;
 
-
-
+--task 2_5
+select
+	currency_code
+	, count(distinct order_id) as orders
+	, sum(net_amount) as revenue_local
+	, sum(net_amount_eur) as revenue_eur
+from dwh.fact_sales as fs
+where fs.is_revenue = 'true'
+group by currency_code
+order by revenue_eur desc 
+;
 
