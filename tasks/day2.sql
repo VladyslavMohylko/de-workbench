@@ -55,3 +55,17 @@ group by currency_code
 order by revenue_eur desc 
 ;
 
+--task 2_6
+select
+	channel
+	, count(*) as lines
+	, round(avg(net_amount_eur), 2) as avg_line_eur
+	, round(avg(quantity), 2) avg_quantity
+from dwh.fact_sales as fs
+where is_revenue = true
+group by channel
+order by channel asc
+;
+
+--task 2_7
+
