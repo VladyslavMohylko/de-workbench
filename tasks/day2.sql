@@ -35,3 +35,14 @@ group by order_year
 order by order_year asc
 ;
 
+--task 2_4
+select
+	customer_type
+	, count(*) as customers
+from dwh.dim_customer as dc
+group by customer_type
+order by count(*) desc;
+
+
+
+
