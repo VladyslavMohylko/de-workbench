@@ -92,6 +92,38 @@ having count(distinct order_id) > 150
 order by orders desc
 ;
 
+--task 2_9
+select
+	extract(year from  ordered_at) as year
+	, count(distinct order_id) as orders_total
+	, count(distinct order_id) filter(where order_status = 'cancelled') as orders_cancelled
+	, count(distinct order_id) filter(where order_status = 'returned') as orders_returned
+	, round((cast(count(distinct order_id) filter(where order_status = 'returned') as decimal) / count(distinct order_id)) * 100, 2) as return_rate_pct
+from dwh.fact_sales as fs
+group by year
+order by year 
+;
+
+--task 2_10
+select 
+	discount_pct
+	, count(*) filter(where is_revenue = true) as lines
+	, round(sum(net_amount_eur) filter(where is_revenue = true), 2) as revenue_eur
+	, round(sum(((quantity * unit_price * discount_pct) / 100.0) * exchange_rate_to_eur) filter(where is_revenue = true), 2)  as discount_eur
+from dwh.fact_sales as fs
+group by discount_pct 
+order by discount_pct 
+;
+
+
+
+
+
+
+
+
+
+
 
 
 	
