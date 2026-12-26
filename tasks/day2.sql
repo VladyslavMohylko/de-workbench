@@ -68,4 +68,37 @@ order by channel asc
 ;
 
 --task 2_7
+select
+	list_currency_code
+	, condition
+	, count(*) as parts
+	, round(avg(list_price), 2) avg_list_price
+from dwh.dim_part as dm
+group by 
+	dm.list_currency_code
+	, dm.condition
+order by 
+	list_currency_code asc
+	, condition asc
+;
+
+-- task 2_8
+select 
+	customer_id
+	, count(distinct order_id) as orders
+from dwh.fact_sales as fs 
+group by customer_id
+having count(distinct order_id) > 150
+order by orders desc
+;
+
+
+
+	
+
+
+
+
+
+
 
