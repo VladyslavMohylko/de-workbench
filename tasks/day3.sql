@@ -68,6 +68,73 @@ order by dc.customer_id
 ;
 
 --task 3_6
+select 
+	manufacturer_name
+	, manufacturer_country_code
+	, round(sum(fs.net_amount_eur), 2) as revenue_eur
+from dwh.dim_part as dp 
+join dwh.fact_sales as fs  
+	on dp.part_id = fs.part_id
+where fs.is_revenue = true
+group by 
+	dp.manufacturer_name
+	, dp.manufacturer_country_code 
+order by revenue_eur desc
+;
+
+--task 3_7 
+select 
+	dv.vendor
+	, dv.model
+	, count(*) as parts
+from dwh.dim_vehicle as dv 
+join dwh.bridge_part_vehicle as bpv
+	on dv.vehicle_id = bpv.vehicle_id
+group by 
+	dv.vendor
+	, dv.model
+order by 
+	parts desc
+	, dv.vendor
+	, dv.model 
+limit 10
+;
+
+--tast 3_8
+with vendor_parts_relation as (
+select
+	dv.vendor 
+	, bpv.part_id
+	, count(part_id)
+from dwh.dim_vehicle as dv
+join dwh.bridge_part_vehicle as bpv
+	on dv.vehicle_id = bpv.vehicle_id
+group by 
+	dv.vendor
+	, bpv.part_id
+having count(part_id) > 0	
+order by dv.vendor
+)
+select
+	vpr.vendor 
+	, round(sum(fs.net_amount_eur) filter(where fs.is_revenue = true), 2) as revenue_eur
+from vendor_parts_relation as vpr
+join dwh.fact_sales as fs
+	on vpr.part_id = fs.part_id
+group by vpr.vendor
+order by 
+	revenue_eur desc
+	, vpr.vendor asc
+limit 10
+;
+
+
+
+
+
+
+
+
 
 
 
