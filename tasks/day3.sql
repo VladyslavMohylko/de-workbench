@@ -128,6 +128,54 @@ order by
 limit 10
 ;
 
+--task 3_9
+select
+	dc.country_code as customer_country
+	, round(sum(fs.net_amount_eur) filter(where fs.is_revenue = true and dc.country_code = dw.country_code), 2) as domestic_eur
+	, round(sum(fs.net_amount_eur) filter(where fs.is_revenue = true and dc.country_code != dw.country_code), 2) as cross_border_eur
+	, round((sum(fs.net_amount_eur) filter(where fs.is_revenue = true and dc.country_code != dw.country_code) / 
+	sum(fs.net_amount_eur) filter(where fs.is_revenue = true)) * 100, 2) as cross_border_pct
+	--, domestic_eur
+	--, cross_border_eur
+	--, cross_border_pct
+from dim_customer as dc 
+join fact_sales as fs
+	on dc.customer_id = fs.customer_id 
+join dim_warehouse as dw
+	on fs.warehouse_code = dw.warehouse_code
+group by dc.country_code 
+order by 1
+;
+
+--task 3_10
+
+with comp_parts as (
+select
+	bpv.part_id
+	, bpv.vehicle_id
+	, bpv2.part_id as comp_part_id
+from bridge_part_vehicle as bpv
+join bridge_part_vehicle as bpv2
+	on bpv.vehicle_id = bpv2.vehicle_id and bpv.part_id != bpv2.part_id
+)
+select 
+	cp.part_id
+	, dp.part_name
+	, count(distinct dp2.part_id) filter(where dp.category_code = dp2.category_code) as competing_parts
+from comp_parts as cp
+join dim_part as dp
+	on cp.part_id = dp.part_id
+join dim_part as dp2 
+	on cp.comp_part_id = dp2.part_id
+group by
+	cp.part_id
+	, dp.part_name
+order by 
+	competing_parts desc
+	, cp.part_id asc
+limit 10
+;
+	
 
 
 
