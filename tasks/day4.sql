@@ -31,5 +31,27 @@ order by dd.day_of_week asc
 ;
 
 --task 4_3
+select
+	min(fs.ordered_at) as first_order_at
+	, max(fs.ordered_at) as last_order_at
+	, count(distinct to_char(fs.ordered_at, 'yyyy-mm-dd')) as order_days
+from dwh.fact_sales as fs
+;
+
+--task 4_4
+select
+	to_char(fs.ordered_at, 'yyyy-mm') as year_month
+	, round(sum(fs.net_amount_eur), 2) as revenue_eur
+from dwh.fact_sales as fs
+where extract(year from fs.ordered_at) = 2025 and fs.is_revenue = true
+group by to_char(fs.ordered_at, 'yyyy-mm')
+order by year_month asc
+;
+
+--task 4_5
+
+
+
+
 
 
