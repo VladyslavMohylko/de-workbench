@@ -49,6 +49,53 @@ order by year_month asc
 ;
 
 --task 4_5
+select 
+	extract(hour from fs.ordered_at) as hour
+	, count(distinct fs.ordered_at) as orders
+from fact_sales as fs
+where fs.channel = 'online'
+group by 1
+order by 1
+;
+
+--task 4_6
+with weekend_orders as (
+select
+	dd.year
+	--, case when dd.day_of_week in (6, 7) then 'weekend'
+	--else 'common_day'
+	--end as day_cathegory
+	, count(distinct fs.order_id) as weekend_orders 
+from dwh.fact_sales as fs
+join dwh.dim_date as dd
+	on fs.order_date_key = dd.date_key
+where dd.day_of_week in (6, 7)
+group by 
+	year
+	--, day_cathegory 
+)
+, all_orders as (
+select 
+	dd.year
+	, count(distinct fs.order_id) as all_orders
+from dwh.fact_sales as fs
+join dwh.dim_date as dd
+	on fs.order_date_key = dd.date_key
+group by year
+)
+select
+	wo.year 
+	, wo.weekend_orders 
+	, ao.all_orders 
+	, round((100 * wo.weekend_orders::decimal / ao.all_orders), 2) as weekend_pct
+from weekend_orders as wo
+join all_orders as ao
+	on wo.year = ao.year
+;
+
+
+
+
 
 
 
