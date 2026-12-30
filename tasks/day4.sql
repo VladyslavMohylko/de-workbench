@@ -93,6 +93,30 @@ join all_orders as ao
 	on wo.year = ao.year
 ;
 
+--task 4_7
+select 
+	dd.full_date
+	, dd.day_name
+from dwh.dim_date as dd
+left join dwh.fact_sales as fs
+	on fs.order_date_key = dd.date_key
+where 
+	dd.year in (2024, 2025) 
+	and fs.order_date_key is null
+order by dd.full_date
+;
+
+--task 4_8
+select 
+	count(*) as customers
+	, round(avg(dc.first_order_date - dc.customer_since), 2) as avg_days
+	, min(dc.first_order_date - dc.customer_since) as min_days
+	, max(dc.first_order_date - dc.customer_since) as max_days
+from dwh.dim_customer as dc
+where dc.customer_since >= '2024-01-01'
+; 
+
+
 
 
 
