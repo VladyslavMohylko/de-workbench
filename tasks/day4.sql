@@ -116,6 +116,33 @@ from dwh.dim_customer as dc
 where dc.customer_since >= '2024-01-01'
 ; 
 
+--taks 4_9
+select
+	dd.full_date
+	, dd.day_name 
+	, count(distinct fs.order_id) as orders
+	, round((sum(fs.net_amount_eur) filter(where fs.is_revenue)), 2) as revenue_eur
+from dwh.dim_date as dd
+join dwh.fact_sales as fs 
+	on dd.date_key = fs.order_date_key
+group by 
+	dd.full_date
+	, dd.day_name
+order by 
+	orders desc
+	, dd.full_date asc 
+limit 5
+;
+
+--task 4_10
+select
+	count(distinct fs.order_id) as orders
+	, round(sum(fs.net_amount_eur) filter(where fs.is_revenue), 2) as revenue_eur
+from dwh.fact_sales as fs 
+--where to_char(fs.ordered_at, 'yyyy-mm-dd')::date >= (select max(fs2.ordered_at) from dwh.fact_sales as fs2) - interval '90 day' 
+where fs.ordered_at > (select max(fs2.ordered_at) from dwh.fact_sales as fs2) - interval '90 day'
+;
+
 
 
 
